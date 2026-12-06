@@ -1,0 +1,2260 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ツアマス サポートツール</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --primary: #ff4f8b;
+      --primary-soft: #fff0f5;
+      --red-bg: #fef2f2;
+      --red-soft: #fee2e2;
+      --red-border: #ef4444;
+      --red-text: #b91c1c;
+      --pf-bg: #fef3c7;
+      --pf-border: #f59e0b;
+      --pf-text: #92400e;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 14px;
+    }
+
+    .app {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .app-header {
+      background: #1e293b;
+      color: #fff;
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .sync-status {
+      font-size: 0.74rem;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-header {
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-header:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .pill {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .top-hero {
+      text-align: center;
+      padding: 10px 4px 6px;
+    }
+
+    .top-hero h2 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    .menu-cards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    @media (min-width: 560px) {
+      .menu-cards {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .menu-card-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      width: 100%;
+      border: 2px solid var(--border);
+      background: #fff;
+      border-radius: 14px;
+      padding: 18px 16px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .menu-card-btn:hover {
+      border-color: var(--primary);
+      background: #fff9fb;
+      transform: translateY(-1px);
+    }
+
+    .menu-card-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .menu-card-badge.sub {
+      background: var(--pf-bg);
+      color: var(--pf-text);
+    }
+
+    .menu-card-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .menu-card-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    /* ツアーモード：3人スロット＋ポップアップトリガー */
+    .tour-slots-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 600px) {
+      .tour-slots-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .tour-slot-card {
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 92px;
+    }
+
+    .tour-slot-card.filled {
+      border-style: solid;
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .tour-slot-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .slot-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .slot-clear-btn {
+      border: none;
+      background: rgba(15, 23, 42, 0.08);
+      color: var(--text);
+      border-radius: 999px;
+      width: 20px;
+      height: 20px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slot-clear-btn:hover {
+      background: rgba(239, 68, 68, 0.18);
+      color: var(--red-text);
+    }
+
+    .slot-name {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .tour-slot-card.filled .slot-name {
+      color: #be185d;
+    }
+
+    .slot-pick-btn {
+      width: 100%;
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      transition: all 0.12s ease;
+    }
+
+    .slot-pick-btn:hover {
+      border-color: var(--primary);
+      background: #fff9fb;
+    }
+
+    .brand-group {
+      margin-bottom: 14px;
+    }
+
+    .brand-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .brand-label {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 6px;
+      padding-left: 6px;
+      border-left: 3px solid var(--primary);
+      line-height: 1.3;
+    }
+
+    .idol-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 6px;
+    }
+
+    .idol-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 9px;
+      padding: 8px 6px;
+      text-align: center;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .idol-btn:hover {
+      border-color: #94a3b8;
+    }
+
+    .idol-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: #be185d;
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+
+    .synergy-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .synergy-item {
+      border-left: 4px solid var(--red-border);
+      background: var(--red-bg);
+      box-shadow: inset 0 0 0 1px #fecaca;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .synergy-item.candidate {
+      border-left-style: dashed;
+    }
+
+    .synergy-item.pf-target {
+      border-left: 5px solid var(--pf-border);
+      background: #fffbeb;
+      box-shadow: inset 0 0 0 1px #fde68a;
+    }
+
+    .synergy-header {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .synergy-name {
+      font-weight: 800;
+      font-size: 0.94rem;
+      color: var(--red-text);
+    }
+
+    .synergy-item.pf-target .synergy-name {
+      color: var(--pf-text);
+    }
+
+    .synergy-cond {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .synergy-members {
+      font-size: 0.78rem;
+      color: var(--text);
+      margin-top: 5px;
+      padding-top: 5px;
+      border-top: 1px dashed #e2e8f0;
+    }
+
+    .empty-box {
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 560px) {
+      .card-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .card-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      background: #fafcff;
+    }
+
+    .card-box-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"],
+    select {
+      width: 100%;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .smile-summary {
+      margin-top: 12px;
+      background: var(--accent-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .smile-detail {
+      font-size: 0.82rem;
+      color: #1e40af;
+    }
+
+    .smile-value {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: #1d4ed8;
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .mode-tab-btn {
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 9px 8px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      line-height: 1.3;
+    }
+
+    .mode-tab-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: #be185d;
+    }
+
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .toggle-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--pf-text);
+      background: var(--pf-bg);
+      border: 1px solid #fcd34d;
+      padding: 7px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .picker-trigger-btn {
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      color: var(--text);
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.12s ease;
+    }
+
+    .picker-trigger-btn:hover {
+      border-color: var(--primary);
+      background: #fff9fb;
+    }
+
+    .picker-trigger-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: #be185d;
+    }
+
+    .active-filters-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .active-filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: #be185d;
+      border: 1px solid #fbcfe8;
+    }
+
+    .active-filter-chip.syn {
+      background: var(--red-soft);
+      color: var(--red-text);
+      border-color: #fca5a5;
+    }
+
+    .active-filter-clear {
+      border: none;
+      background: transparent;
+      color: inherit;
+      font-weight: 900;
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 0.85rem;
+      line-height: 1;
+    }
+
+    .btn-small {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .trio-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .trio-group-card {
+      border: 1px solid #fecaca;
+      border-left: 5px solid var(--red-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: var(--red-bg);
+    }
+
+    .trio-group-card.has-pf {
+      border: 1px solid #fde68a;
+      border-left: 5px solid var(--pf-border);
+      background: #fffdf5;
+    }
+
+    .trio-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed #cbd5e1;
+    }
+
+    .trio-head-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .trio-rank {
+      font-size: 0.78rem;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #1e293b;
+      color: #fff;
+    }
+
+    .trio-summary-text {
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .trio-group-submeta {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .synergy-subsets-list {
+      list-style: none;
+      margin: 10px 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .synergy-subset-box {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .trio-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .trio-members-list {
+      list-style: none;
+      margin: 8px 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .trio-member-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 6px 10px;
+    }
+
+    .trio-names {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .syn-chip {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--red-soft);
+      color: var(--red-text);
+      border: 1px solid var(--red-border);
+    }
+
+    .syn-chip.pf {
+      background: var(--pf-bg);
+      color: var(--pf-text);
+      border-color: var(--pf-border);
+      font-weight: 800;
+    }
+
+    .matrix-scroll {
+      overflow: auto;
+      max-height: 70vh;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    .sheet-matrix-table {
+      border-collapse: collapse;
+      width: max-content;
+      min-width: 100%;
+      font-size: 0.78rem;
+    }
+
+    .sheet-matrix-table th,
+    .sheet-matrix-table td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    .sheet-matrix-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #f1f5f9;
+      color: var(--text);
+      font-weight: 800;
+    }
+
+    .sheet-matrix-table thead th.pf-col {
+      background: var(--pf-bg);
+      color: var(--pf-text);
+    }
+
+    .sheet-matrix-table tbody th.sticky-col,
+    .sheet-matrix-table thead th.sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 3;
+      background: #f8fafc;
+      text-align: left;
+      font-weight: 800;
+    }
+
+    .sheet-matrix-table thead th.sticky-col {
+      z-index: 4;
+      background: #e2e8f0;
+    }
+
+    .sheet-matrix-table td.mark-circle {
+      background: var(--red-soft);
+      color: var(--red-text);
+      font-weight: 900;
+    }
+
+    .sheet-matrix-table td.mark-circle.pf {
+      background: var(--pf-bg);
+      color: var(--pf-text);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 680px;
+      max-height: 84vh;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.28);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+      flex-wrap: wrap;
+    }
+
+    .modal-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .modal-sub-note {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .modal-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .modal-close-btn {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+    }
+
+    .synergy-picker-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 540px) {
+      .synergy-picker-list {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .synergy-choice-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      width: 100%;
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      border: 1.5px solid #fecaca;
+      background: var(--red-bg);
+      transition: all 0.12s ease;
+    }
+
+    .synergy-choice-btn.pf {
+      border-color: #fde68a;
+      background: #fffbeb;
+    }
+
+    .synergy-choice-btn.selected {
+      box-shadow: 0 0 0 2.5px var(--primary);
+      border-color: var(--primary);
+    }
+
+    .synergy-choice-name {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--red-text);
+    }
+
+    .synergy-choice-btn.pf .synergy-choice-name {
+      color: var(--pf-text);
+    }
+
+    .synergy-choice-cond {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="header-top">
+        <div>
+          <h1 class="app-title" data-nav="top">ツアマス サポートツール</h1>
+          <div class="sync-status" id="syncStatus">スプレッドシート読込中...</div>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn-header" id="reloadSheetBtn">シート再読込</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="page active" id="page-top">
+      <section class="section">
+        <div class="top-hero">
+          <h2>使いたい機能を選択してください</h2>
+        </div>
+
+        <div class="menu-cards">
+          <button type="button" class="menu-card-btn" data-nav="tour">
+            <span class="menu-card-badge">編成・計算</span>
+            <span class="menu-card-title">ツアーモード</span>
+            <span class="menu-card-desc">
+              アイドルを最大3人選んで、1人目から狙えるリンクシナジーと衣装・アクセの合計スマイル値を確認できます。
+            </span>
+          </button>
+
+          <button type="button" class="menu-card-btn" data-nav="synergy">
+            <span class="menu-card-badge sub">3人組・個別検索・一覧</span>
+            <span class="menu-card-title">リンクシナジーの確認</span>
+            <span class="menu-card-desc">
+              共通リンクシナジーが多い順の3人組、アイドル/シナジー別検索、シートそのままのシナジー一覧を確認できます。
+            </span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <main class="page" id="page-tour">
+      <section class="section">
+        <div class="section-head">
+          <h2 class="section-title">① アイドル3人を選択</h2>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="pill" id="countPill">0 / 3人</span>
+            <button type="button" class="btn-small" id="resetTourBtn">選択リセット</button>
+          </div>
+        </div>
+
+        <div class="tour-slots-grid">
+          <div class="tour-slot-card" id="slotCard0">
+            <div class="tour-slot-top">
+              <span class="slot-label">1人目</span>
+              <button type="button" class="slot-clear-btn" data-clear-slot="0" title="解除" style="display:none;">×</button>
+            </div>
+            <div class="slot-name" id="slotName0">未選択</div>
+            <button type="button" class="slot-pick-btn" data-open-tour-slot="0">
+              <span id="slotPickLabel0">アイドルを選択</span>
+              <span>▼</span>
+            </button>
+          </div>
+
+          <div class="tour-slot-card" id="slotCard1">
+            <div class="tour-slot-top">
+              <span class="slot-label">2人目</span>
+              <button type="button" class="slot-clear-btn" data-clear-slot="1" title="解除" style="display:none;">×</button>
+            </div>
+            <div class="slot-name" id="slotName1">未選択</div>
+            <button type="button" class="slot-pick-btn" data-open-tour-slot="1">
+              <span id="slotPickLabel1">アイドルを選択</span>
+              <span>▼</span>
+            </button>
+          </div>
+
+          <div class="tour-slot-card" id="slotCard2">
+            <div class="tour-slot-top">
+              <span class="slot-label">3人目</span>
+              <button type="button" class="slot-clear-btn" data-clear-slot="2" title="解除" style="display:none;">×</button>
+            </div>
+            <div class="slot-name" id="slotName2">未選択</div>
+            <button type="button" class="slot-pick-btn" data-open-tour-slot="2">
+              <span id="slotPickLabel2">アイドルを選択</span>
+              <span>▼</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <h2 class="section-title" id="synergySectionTitle">② 発動リンクシナジー</h2>
+          <span class="pill" id="synergyCountPill">0件</span>
+        </div>
+        <ul class="synergy-list" id="tourSynergyList"></ul>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <h2 class="section-title">③ 衣装・アクセサリー選択</h2>
+          <span class="pill">カード</span>
+        </div>
+
+        <div class="card-grid">
+          <div class="card-box">
+            <div class="card-box-title">衣装カード</div>
+            <div class="filter-row">
+              <input type="text" id="costumeSearch" placeholder="衣装名で検索..." />
+              <select id="costumeRarity" style="max-width: 105px;">
+                <option value="">全レア</option>
+                <option value="UR">UR</option>
+                <option value="SSR">SSR</option>
+                <option value="SR">SR</option>
+                <option value="R">R</option>
+                <option value="N">N</option>
+              </select>
+            </div>
+            <select id="costumeSelect"></select>
+          </div>
+
+          <div class="card-box">
+            <div class="card-box-title">アクセサリーカード</div>
+            <div class="filter-row">
+              <input type="text" id="accessorySearch" placeholder="アクセ名で検索..." />
+              <select id="accessoryRarity" style="max-width: 105px;">
+                <option value="">全レア</option>
+                <option value="UR">UR</option>
+                <option value="SSR">SSR</option>
+                <option value="SR">SR</option>
+                <option value="R">R</option>
+                <option value="N">N</option>
+              </select>
+            </div>
+            <select id="accessorySelect"></select>
+          </div>
+        </div>
+
+        <div class="smile-summary">
+          <div class="smile-detail" id="smileDetail">衣装: 0 ＋ アクセ: 0</div>
+          <div class="smile-value" id="smileTotal">0</div>
+        </div>
+      </section>
+    </main>
+
+    <main class="page" id="page-synergy">
+      <section class="section">
+        <div class="section-head">
+          <h2 class="section-title">リンクシナジー確認</h2>
+          <span class="pill" id="trioResultCountPill">0組</span>
+        </div>
+
+        <div class="mode-tabs">
+          <button type="button" class="mode-tab-btn active" id="modeTrioRankBtn">3人組（シナジー数順）</button>
+          <button type="button" class="mode-tab-btn" id="modeByIdolBtn">アイドル別/シナジー別から検索</button>
+          <button type="button" class="mode-tab-btn" id="modeSheetListBtn">シナジー一覧から検索</button>
+        </div>
+
+        <div class="controls-bar">
+          <label class="toggle-check">
+            <input type="checkbox" id="hasPlafesTrioCheck" />
+            プラフェス対象シナジーありのみ
+          </label>
+          <button type="button" class="picker-trigger-btn" id="openIdolPickerBtn">
+            <span id="openIdolPickerLabel">アイドルを選択</span>
+            <span>▼</span>
+          </button>
+          <button type="button" class="picker-trigger-btn" id="openSynergyPickerBtn">
+            <span id="openSynergyPickerLabel">シナジーを選択</span>
+            <span>▼</span>
+          </button>
+        </div>
+
+        <div class="active-filters-bar" id="activeFiltersBar" style="display:none;"></div>
+
+        <div id="viewTrioRank">
+          <ul class="trio-list" id="trioRankList"></ul>
+        </div>
+
+        <div id="viewByIdol" style="display:none;">
+          <ul class="synergy-list" id="checkIdolSynergyList"></ul>
+        </div>
+
+        <div id="viewSheetList" style="display:none;">
+          <div class="matrix-scroll" id="sheetMatrixContainer"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ツアーモード用：アイドル選択ポップアップ -->
+  <div class="modal-backdrop" id="tourIdolPickerModal" role="dialog" aria-modal="true" aria-labelledby="tourIdolModalTitle">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div class="modal-title-wrap">
+          <h3 class="modal-title" id="tourIdolModalTitle">アイドルを選択</h3>
+          <span class="pill" id="tourModalSlotBadge">1人目</span>
+          <span class="modal-sub-note">タップで選択（再タップで解除）</span>
+        </div>
+        <div class="modal-head-actions">
+          <button type="button" class="btn-small" id="clearTourSlotBtn">この枠を解除</button>
+          <button type="button" class="modal-close-btn" id="closeTourIdolModalBtn">完了</button>
+        </div>
+      </div>
+      <div class="modal-body" id="tourModalIdolGroupsContainer"></div>
+    </div>
+  </div>
+
+  <!-- アイドル選択ポップアップ（複数選択・AND条件） -->
+  <div class="modal-backdrop" id="idolPickerModal" role="dialog" aria-modal="true" aria-labelledby="idolModalTitle">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div class="modal-title-wrap">
+          <h3 class="modal-title" id="idolModalTitle">絞り込むアイドルを選択</h3>
+          <span class="pill" id="idolModalCountPill">0人選択中</span>
+          <span class="modal-sub-note">複数選択（AND）</span>
+        </div>
+        <div class="modal-head-actions">
+          <button type="button" class="btn-small" id="clearFilterIdolBtn">全解除</button>
+          <button type="button" class="modal-close-btn" id="closeIdolModalBtn">完了</button>
+        </div>
+      </div>
+      <div class="modal-body" id="modalIdolGroupsContainer"></div>
+    </div>
+  </div>
+
+  <!-- シナジー選択ポップアップ（複数選択・AND条件） -->
+  <div class="modal-backdrop" id="synergyPickerModal" role="dialog" aria-modal="true" aria-labelledby="synergyModalTitle">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div class="modal-title-wrap">
+          <h3 class="modal-title" id="synergyModalTitle">絞り込むリンクシナジーを選択</h3>
+          <span class="pill" id="synergyModalCountPill">0件選択中</span>
+          <span class="modal-sub-note">複数選択（AND）</span>
+        </div>
+        <div class="modal-head-actions">
+          <button type="button" class="btn-small" id="clearFilterSynergyBtn">全解除</button>
+          <button type="button" class="modal-close-btn" id="closeSynergyModalBtn">完了</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="synergy-picker-list" id="modalSynergyList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SPREADSHEET_ID = "1xPyVIs-gd7cq7tgs5e4ofoesnsUJDRQ1JzVSQWLRPlE";
+    const SHEET_NAMES = {
+      profile: "プロフィール",
+      synergyMatrix: "リンクシナジー",
+      synergyCond: "リンクシナジー条件",
+      costume: "衣装",
+      accessory: "アクセサリー"
+    };
+
+    const BRAND_ORDER = [
+      "アイドルマスター",
+      "シンデレラガールズ",
+      "ミリオンライブ",
+      "SideM",
+      "シャイニーカラーズ",
+      "学園アイドルマスター"
+    ];
+
+    const BRAND_DISPLAY_MAP = {
+      "AS": "アイドルマスター",
+      "アイドルマスター": "アイドルマスター",
+      "765PRO ALLSTARS": "アイドルマスター",
+      "CG": "シンデレラガールズ",
+      "シンデレラガールズ": "シンデレラガールズ",
+      "デレマス": "シンデレラガールズ",
+      "ML": "ミリオンライブ",
+      "ミリオンライブ": "ミリオンライブ",
+      "ミリオンライブ！": "ミリオンライブ",
+      "ミリマス": "ミリオンライブ",
+      "SM": "SideM",
+      "SideM": "SideM",
+      "SC": "シャイニーカラーズ",
+      "Sci": "シャイニーカラーズ",
+      "シャイニーカラーズ": "シャイニーカラーズ",
+      "シャニマス": "シャイニーカラーズ",
+      "GI": "学園アイドルマスター",
+      "学園アイドルマスター": "学園アイドルマスター",
+      "学マス": "学園アイドルマスター"
+    };
+
+    function norm(str) {
+      return String(str || "")
+        .replace(/[\r\n]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function normKey(str) {
+      return String(str || "").replace(/[\s\u3000\r\n]+/g, "");
+    }
+
+    function toBrandDisplayName(rawBrand) {
+      const cleaned = norm(rawBrand);
+      const compact = normKey(rawBrand);
+      return BRAND_DISPLAY_MAP[cleaned] || BRAND_DISPLAY_MAP[compact] || cleaned || "その他";
+    }
+
+    function formatConditionText(rawCondition) {
+      let text = norm(rawCondition);
+      if (!text) return "";
+
+      const replacements = [
+        { pattern: /(^|[^A-Za-z0-9_])AS(?![A-Za-z0-9_])/g, replacement: "$1アイドルマスター" },
+        { pattern: /(^|[^A-Za-z0-9_])CG(?![A-Za-z0-9_])/g, replacement: "$1シンデレラガールズ" },
+        { pattern: /(^|[^A-Za-z0-9_])ML(?![A-Za-z0-9_])/g, replacement: "$1ミリオンライブ" },
+        { pattern: /(^|[^A-Za-z0-9_])SM(?![A-Za-z0-9_])/g, replacement: "$1SideM" },
+        { pattern: /(^|[^A-Za-z0-9_])SC(?![A-Za-z0-9_])/g, replacement: "$1シャイニーカラーズ" },
+        { pattern: /(^|[^A-Za-z0-9_])Sci(?![A-Za-z0-9_])/g, replacement: "$1シャイニーカラーズ" },
+        { pattern: /(^|[^A-Za-z0-9_])GI(?![A-Za-z0-9_])/g, replacement: "$1学園アイドルマスター" },
+        { pattern: /デレマス/g, replacement: "シンデレラガールズ" },
+        { pattern: /ミリマス/g, replacement: "ミリオンライブ" },
+        { pattern: /シャニマス/g, replacement: "シャイニーカラーズ" },
+        { pattern: /学マス/g, replacement: "学園アイドルマスター" }
+      ];
+
+      replacements.forEach(({ pattern, replacement }) => {
+        text = text.replace(pattern, replacement);
+      });
+
+      return text;
+    }
+
+    let idols = [];
+    let synergies = [];
+    let rawMatrix = { headers: [], rows: [] };
+    let costumes = [{ id: "c_none", name: "（衣装なし）", rarity: "", smile: 0 }];
+    let accessories = [{ id: "a_none", name: "（アクセなし）", rarity: "", smile: 0 }];
+
+    let activePage = "top";
+    let tourSlots = ["", "", ""];
+    let activeTourSlotIndex = 0;
+    let synergyCheckMode = "trio";
+    let filterIdolNames = [];
+    let filterSynergyNames = [];
+
+    const syncStatusEl = document.getElementById("syncStatus");
+
+    function isCircle(val) {
+      const s = normKey(val);
+      return s === "〇" || s === "○" || s === "◯" || s === "o" || s === "O" || s === "1" || s === "true";
+    }
+
+    function switchPage(pageName) {
+      activePage = pageName;
+      document.querySelectorAll(".page").forEach((el) => {
+        el.classList.toggle("active", el.id === `page-${pageName}`);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function fetchSheetViaJsonp(sheetName) {
+      return new Promise((resolve, reject) => {
+        const cbName = "gvizCb_" + Math.random().toString(36).slice(2);
+        const script = document.createElement("script");
+        const timeout = setTimeout(() => {
+          cleanup();
+          reject(new Error("timeout"));
+        }, 8000);
+
+        function cleanup() {
+          clearTimeout(timeout);
+          delete window[cbName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[cbName] = (res) => {
+          cleanup();
+          if (!res || res.status !== "ok" || !res.table) {
+            reject(new Error("invalid response"));
+            return;
+          }
+          resolve(res.table);
+        };
+
+        script.onerror = () => {
+          cleanup();
+          reject(new Error("network error"));
+        };
+
+        const url =
+          `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?` +
+          `sheet=${encodeURIComponent(sheetName)}&headers=1&tqx=out:json;responseHandler:${cbName}`;
+        script.src = url;
+        document.body.appendChild(script);
+      });
+    }
+
+    function tableToMatrix(table) {
+      const headers = (table.cols || []).map((c) => norm(c.label || ""));
+      const rows = (table.rows || []).map((r) =>
+        (r.c || []).map((cell) => (cell && cell.v !== null && cell.v !== undefined ? norm(cell.v) : ""))
+      );
+      return { headers, rows };
+    }
+
+    async function loadFromSpreadsheet() {
+      syncStatusEl.textContent = "スプレッドシート読込中...";
+      try {
+        const [profileTbl, matrixTbl, condTbl] = await Promise.all([
+          fetchSheetViaJsonp(SHEET_NAMES.profile),
+          fetchSheetViaJsonp(SHEET_NAMES.synergyMatrix),
+          fetchSheetViaJsonp(SHEET_NAMES.synergyCond)
+        ]);
+
+        const prof = tableToMatrix(profileTbl);
+        idols = prof.rows
+          .filter((r) => r[0] && normKey(r[0]) !== "名前")
+          .map((r) => ({
+            name: r[0],
+            brand: r[1] || "その他"
+          }));
+
+        const cond = tableToMatrix(condTbl);
+        const condMap = new Map();
+        cond.rows.forEach((r) => {
+          const sName = r[0];
+          if (!sName || normKey(sName) === "シナジー名") return;
+          condMap.set(normKey(sName), {
+            name: sName,
+            condition: formatConditionText(r[1] || ""),
+            plafes: isCircle(r[2])
+          });
+        });
+
+        const mat = tableToMatrix(matrixTbl);
+        rawMatrix = mat;
+
+        const synergyHeaders = mat.headers.slice(1).filter(Boolean);
+        synergies = synergyHeaders.map((rawName, idx) => {
+          const colIndex = idx + 1;
+          const info = condMap.get(normKey(rawName));
+          const members = mat.rows
+            .filter((r) => r[0] && normKey(r[0]) !== "アイドル" && normKey(r[0]) !== "名前" && isCircle(r[colIndex]))
+            .map((r) => r[0]);
+
+          return {
+            name: info ? info.name : rawName,
+            condition: info ? formatConditionText(info.condition) : "",
+            plafes: info ? info.plafes : false,
+            members,
+            isFallbackBond: normKey(rawName).includes("境界を越える絆")
+          };
+        });
+
+        const existingKeys = new Set(idols.map((i) => normKey(i.name)));
+        mat.rows.forEach((r) => {
+          const mName = r[0];
+          if (mName && normKey(mName) !== "アイドル" && normKey(mName) !== "名前" && !existingKeys.has(normKey(mName))) {
+            idols.push({ name: mName, brand: "その他" });
+            existingKeys.add(normKey(mName));
+          }
+        });
+
+        costumes = [{ id: "c_none", name: "（衣装なし）", rarity: "", smile: 0 }];
+        accessories = [{ id: "a_none", name: "（アクセなし）", rarity: "", smile: 0 }];
+
+        await tryLoadCards(SHEET_NAMES.costume, (list) => {
+          if (list.length > 0) costumes = [{ id: "c_none", name: "（衣装なし）", rarity: "", smile: 0 }, ...list];
+        });
+        await tryLoadCards(SHEET_NAMES.accessory, (list) => {
+          if (list.length > 0) accessories = [{ id: "a_none", name: "（アクセなし）", rarity: "", smile: 0 }, ...list];
+        });
+
+        const now = new Date();
+        const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+        syncStatusEl.textContent = `スプレッドシート連携中（アイドル${idols.length}人 / シナジー${synergies.length}件・${hhmm}）`;
+      } catch (e) {
+        idols = [];
+        synergies = [];
+        rawMatrix = { headers: [], rows: [] };
+        costumes = [{ id: "c_none", name: "（衣装なし）", rarity: "", smile: 0 }];
+        accessories = [{ id: "a_none", name: "（アクセなし）", rarity: "", smile: 0 }];
+        syncStatusEl.textContent = "スプレッドシート読込エラー（共有設定・ネットワークを確認してください）";
+      }
+
+      renderBrandButtons("tourModalIdolGroupsContainer", pickTourIdolForActiveSlot);
+      renderBrandButtons("modalIdolGroupsContainer", toggleFilterIdol);
+      syncTourModalSelection();
+      syncModalIdolSelection();
+      renderModalSynergyList();
+      populateCardSelect(costumeSelect, costumes, costumeSearch.value, costumeRarity.value);
+      populateCardSelect(accessorySelect, accessories, accessorySearch.value, accessoryRarity.value);
+      updateTourPage();
+      updateSynergyCheckPage();
+    }
+
+    async function tryLoadCards(sheetName, onLoaded) {
+      try {
+        const tbl = await fetchSheetViaJsonp(sheetName);
+        const { headers, rows } = tableToMatrix(tbl);
+        const nameIdx = headers.findIndex((h) => h.includes("名前") || h.includes("カード名"));
+        const rarityIdx = headers.findIndex((h) => h.includes("レア"));
+        const smileIdx = headers.findIndex((h) => h.includes("スマイル"));
+
+        if (nameIdx === -1 || smileIdx === -1) return;
+
+        const list = rows
+          .filter((r) => r[nameIdx])
+          .map((r, idx) => ({
+            id: `${sheetName}_${idx}`,
+            name: r[nameIdx],
+            rarity: rarityIdx !== -1 ? r[rarityIdx] : "",
+            smile: Number(String(r[smileIdx]).replace(/[^\d.-]/g, "")) || 0
+          }));
+        onLoaded(list);
+      } catch (_) {}
+    }
+
+    function renderBrandButtons(containerId, onClickHandler) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = "";
+
+      const mappedIdols = idols.map((i) => ({
+        ...i,
+        displayBrand: toBrandDisplayName(i.brand)
+      }));
+
+      const brands = Array.from(
+        new Set([...BRAND_ORDER, ...mappedIdols.map((i) => i.displayBrand)])
+      );
+
+      brands.forEach((brandLabel) => {
+        const members = mappedIdols.filter((i) => i.displayBrand === brandLabel);
+        if (members.length === 0) return;
+
+        const group = document.createElement("div");
+        group.className = "brand-group";
+
+        const label = document.createElement("div");
+        label.className = "brand-label";
+        label.textContent = brandLabel;
+        group.appendChild(label);
+
+        const grid = document.createElement("div");
+        grid.className = "idol-grid";
+
+        members.forEach((idol) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "idol-btn";
+          btn.dataset.name = idol.name;
+          btn.textContent = idol.name;
+          btn.addEventListener("click", () => onClickHandler(idol.name));
+          grid.appendChild(btn);
+        });
+
+        group.appendChild(grid);
+        container.appendChild(group);
+      });
+    }
+
+    function openTourSlotModal(slotIdx) {
+      activeTourSlotIndex = slotIdx;
+      const badgeEl = document.getElementById("tourModalSlotBadge");
+      if (badgeEl) badgeEl.textContent = `${slotIdx + 1}人目`;
+      syncTourModalSelection();
+      openModal("tourIdolPickerModal");
+    }
+
+    function syncTourModalSelection() {
+      const currentVal = tourSlots[activeTourSlotIndex] || "";
+      const allSelected = new Set(tourSlots.filter(Boolean).map(normKey));
+      document.querySelectorAll("#tourModalIdolGroupsContainer .idol-btn").forEach((btn) => {
+        const bKey = normKey(btn.dataset.name);
+        btn.classList.toggle(
+          "selected",
+          bKey === normKey(currentVal) || allSelected.has(bKey)
+        );
+      });
+    }
+
+    function pickTourIdolForActiveSlot(name) {
+      const key = normKey(name);
+      const currentVal = tourSlots[activeTourSlotIndex] || "";
+      if (normKey(currentVal) === key) {
+        tourSlots[activeTourSlotIndex] = "";
+      } else {
+        // 別の枠に同じアイドルが入っている場合は移動扱いにする
+        for (let i = 0; i < tourSlots.length; i++) {
+          if (i !== activeTourSlotIndex && normKey(tourSlots[i]) === key) {
+            tourSlots[i] = "";
+          }
+        }
+        tourSlots[activeTourSlotIndex] = name;
+      }
+      updateTourPage();
+      closeModal("tourIdolPickerModal");
+    }
+
+    function toggleFilterIdol(name) {
+      const key = normKey(name);
+      const idx = filterIdolNames.findIndex((n) => normKey(n) === key);
+      if (idx !== -1) {
+        filterIdolNames.splice(idx, 1);
+      } else {
+        filterIdolNames.push(name);
+      }
+      syncModalIdolSelection();
+      updateSynergyCheckPage();
+    }
+
+    function syncModalIdolSelection() {
+      const selectedSet = new Set(filterIdolNames.map(normKey));
+      document.querySelectorAll("#modalIdolGroupsContainer .idol-btn").forEach((btn) => {
+        btn.classList.toggle("selected", selectedSet.has(normKey(btn.dataset.name)));
+      });
+      const countPillEl = document.getElementById("idolModalCountPill");
+      if (countPillEl) {
+        countPillEl.textContent = `${filterIdolNames.length}人選択中`;
+      }
+    }
+
+    function toggleFilterSynergy(name) {
+      const key = normKey(name);
+      const idx = filterSynergyNames.findIndex((n) => normKey(n) === key);
+      if (idx !== -1) {
+        filterSynergyNames.splice(idx, 1);
+      } else {
+        filterSynergyNames.push(name);
+      }
+      renderModalSynergyList();
+      updateSynergyCheckPage();
+    }
+
+    function renderModalSynergyList() {
+      const listEl = document.getElementById("modalSynergyList");
+      listEl.innerHTML = "";
+
+      const selectedSet = new Set(filterSynergyNames.map(normKey));
+      const countPillEl = document.getElementById("synergyModalCountPill");
+      if (countPillEl) {
+        countPillEl.textContent = `${filterSynergyNames.length}件選択中`;
+      }
+
+      const activeSynergies = synergies.filter((s) => !s.isFallbackBond);
+      activeSynergies.forEach((syn) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className =
+          "synergy-choice-btn" +
+          (syn.plafes ? " pf" : "") +
+          (selectedSet.has(normKey(syn.name)) ? " selected" : "");
+
+        const condText = formatConditionText(syn.condition || "");
+        btn.innerHTML = `
+          <span class="synergy-choice-name">${syn.name}</span>
+          ${condText ? `<span class="synergy-choice-cond">${condText}</span>` : ""}
+        `;
+
+        btn.addEventListener("click", () => {
+          toggleFilterSynergy(syn.name);
+        });
+
+        listEl.appendChild(btn);
+      });
+    }
+
+    function openModal(modalId) {
+      if (modalId === "tourIdolPickerModal") {
+        syncTourModalSelection();
+      } else if (modalId === "idolPickerModal") {
+        syncModalIdolSelection();
+      } else if (modalId === "synergyPickerModal") {
+        renderModalSynergyList();
+      }
+      document.getElementById(modalId).classList.add("open");
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.remove("open");
+    }
+
+    const countPill = document.getElementById("countPill");
+    const synergySectionTitle = document.getElementById("synergySectionTitle");
+    const tourSynergyList = document.getElementById("tourSynergyList");
+    const synergyCountPill = document.getElementById("synergyCountPill");
+    const costumeSearch = document.getElementById("costumeSearch");
+    const costumeRarity = document.getElementById("costumeRarity");
+    const costumeSelect = document.getElementById("costumeSelect");
+    const accessorySearch = document.getElementById("accessorySearch");
+    const accessoryRarity = document.getElementById("accessoryRarity");
+    const accessorySelect = document.getElementById("accessorySelect");
+    const smileDetail = document.getElementById("smileDetail");
+    const smileTotal = document.getElementById("smileTotal");
+
+    function getSelectedTourNames() {
+      return tourSlots.filter(Boolean);
+    }
+
+    function getTourMatchingSynergies() {
+      const activeNames = getSelectedTourNames();
+      if (activeNames.length === 0) return [];
+      const selectedKeys = activeNames.map(normKey);
+
+      const normalMatches = synergies.filter((syn) => {
+        if (syn.isFallbackBond) return false;
+        if (!syn.members || syn.members.length === 0) return false;
+        const memberKeys = new Set(syn.members.map(normKey));
+        return selectedKeys.every((k) => memberKeys.has(k));
+      });
+
+      if (normalMatches.length > 0) {
+        return normalMatches;
+      }
+
+      if (activeNames.length === 3) {
+        const fallbackBond = synergies.find((syn) => syn.isFallbackBond);
+        return fallbackBond ? [fallbackBond] : [];
+      }
+
+      return [];
+    }
+
+    function populateCardSelect(selectEl, items, keyword, rarity) {
+      const prev = selectEl.value;
+      const q = keyword.trim().toLowerCase();
+
+      const filtered = items.filter((item, index) => {
+        if (index === 0) return true;
+        const matchRarity = !rarity || item.rarity === rarity;
+        const matchText = !q || item.name.toLowerCase().includes(q);
+        return matchRarity && matchText;
+      });
+
+      selectEl.innerHTML = "";
+      filtered.forEach((item, idx) => {
+        const opt = document.createElement("option");
+        opt.value = item.id;
+        if (idx === 0) {
+          opt.textContent = item.name;
+        } else {
+          const rLabel = item.rarity ? `[${item.rarity}] ` : "";
+          opt.textContent = `${rLabel}${item.name}（+${item.smile}）`;
+        }
+        selectEl.appendChild(opt);
+      });
+
+      if (Array.from(selectEl.options).some((o) => o.value === prev)) {
+        selectEl.value = prev;
+      } else {
+        selectEl.selectedIndex = 0;
+      }
+    }
+
+    function updateTourPage() {
+      const activeNames = getSelectedTourNames();
+      const count = activeNames.length;
+      countPill.textContent = `${count} / 3人`;
+
+      for (let i = 0; i < 3; i++) {
+        const card = document.getElementById(`slotCard${i}`);
+        const nameEl = document.getElementById(`slotName${i}`);
+        const clearBtn = document.querySelector(`[data-clear-slot="${i}"]`);
+        const pickLabel = document.getElementById(`slotPickLabel${i}`);
+        const val = tourSlots[i] || "";
+
+        if (val) {
+          card.classList.add("filled");
+          nameEl.textContent = val;
+          if (clearBtn) clearBtn.style.display = "inline-flex";
+          if (pickLabel) pickLabel.textContent = "変更する";
+        } else {
+          card.classList.remove("filled");
+          nameEl.textContent = "未選択";
+          if (clearBtn) clearBtn.style.display = "none";
+          if (pickLabel) pickLabel.textContent = "アイドルを選択";
+        }
+      }
+
+      if (count === 0) {
+        synergySectionTitle.textContent = "② 発動リンクシナジー";
+      } else if (count < 3) {
+        synergySectionTitle.textContent = `② 発動候補リンクシナジー（あと${3 - count}人）`;
+      } else {
+        synergySectionTitle.textContent = "② 発動リンクシナジー（確定）";
+      }
+
+      const matched = getTourMatchingSynergies();
+      synergyCountPill.textContent = `${matched.length}件`;
+      tourSynergyList.innerHTML = "";
+
+      if (count === 0) {
+        tourSynergyList.innerHTML = `<li class="empty-box">アイドルを1人以上選ぶと、対象のリンクシナジーを表示します。</li>`;
+      } else if (matched.length === 0) {
+        tourSynergyList.innerHTML = `<li class="empty-box">共通して狙える通常リンクシナジーはありません（3人選択時に「境界を越える絆」が発動します）。</li>`;
+      } else {
+        matched.forEach((syn) => {
+          tourSynergyList.appendChild(createSynergyListItem(syn, { isCandidate: count < 3, showMembers: false }));
+        });
+      }
+
+      renderSmile();
+    }
+
+    function renderSmile() {
+      const costume = costumes.find((c) => c.id === costumeSelect.value) || costumes[0];
+      const accessory = accessories.find((a) => a.id === accessorySelect.value) || accessories[0];
+      const total = (costume.smile || 0) + (accessory.smile || 0);
+
+      smileDetail.textContent = `衣装: ${costume.smile} ＋ アクセ: ${accessory.smile}`;
+      smileTotal.textContent = total.toLocaleString();
+    }
+
+    const modeTrioRankBtn = document.getElementById("modeTrioRankBtn");
+    const modeByIdolBtn = document.getElementById("modeByIdolBtn");
+    const modeSheetListBtn = document.getElementById("modeSheetListBtn");
+    const viewTrioRank = document.getElementById("viewTrioRank");
+    const viewByIdol = document.getElementById("viewByIdol");
+    const viewSheetList = document.getElementById("viewSheetList");
+    const sheetMatrixContainer = document.getElementById("sheetMatrixContainer");
+    const hasPlafesTrioCheck = document.getElementById("hasPlafesTrioCheck");
+    const openIdolPickerBtn = document.getElementById("openIdolPickerBtn");
+    const openIdolPickerLabel = document.getElementById("openIdolPickerLabel");
+    const openSynergyPickerBtn = document.getElementById("openSynergyPickerBtn");
+    const openSynergyPickerLabel = document.getElementById("openSynergyPickerLabel");
+    const activeFiltersBar = document.getElementById("activeFiltersBar");
+    const trioResultCountPill = document.getElementById("trioResultCountPill");
+    const trioRankList = document.getElementById("trioRankList");
+    const checkIdolSynergyList = document.getElementById("checkIdolSynergyList");
+
+    function buildTrioRankings() {
+      const activeSynergies = synergies.filter((syn) => !syn.isFallbackBond);
+      const memberKeySets = activeSynergies.map((syn) => new Set((syn.members || []).map(normKey)));
+
+      const trios = [];
+      const n = idols.length;
+      for (let i = 0; i < n; i++) {
+        for (let j = i + 1; j < n; j++) {
+          for (let k = j + 1; k < n; k++) {
+            const a = idols[i];
+            const b = idols[j];
+            const c = idols[k];
+            const keyA = normKey(a.name);
+            const keyB = normKey(b.name);
+            const keyC = normKey(c.name);
+
+            const shared = [];
+            activeSynergies.forEach((syn, idx) => {
+              const set = memberKeySets[idx];
+              if (set.has(keyA) && set.has(keyB) && set.has(keyC)) {
+                shared.push(syn);
+              }
+            });
+
+            const plafesCount = shared.filter((s) => s.plafes).length;
+            const synergySignature = shared
+              .map((s) => normKey(s.name))
+              .sort()
+              .join("||");
+
+            trios.push({
+              members: [a.name, b.name, c.name],
+              shared,
+              totalCount: shared.length,
+              plafesCount,
+              synergySignature
+            });
+          }
+        }
+      }
+
+      trios.sort((x, y) => {
+        if (y.plafesCount !== x.plafesCount) return y.plafesCount - x.plafesCount;
+        if (y.totalCount !== x.totalCount) return y.totalCount - x.totalCount;
+        const sigCmp = x.synergySignature.localeCompare(y.synergySignature, "ja");
+        if (sigCmp !== 0) return sigCmp;
+        return x.members.join("").localeCompare(y.members.join(""), "ja");
+      });
+
+      return trios;
+    }
+
+    function groupTriosByCountsAndSubsets(trios) {
+      const countGroups = [];
+      const countMap = new Map();
+
+      trios.forEach((t) => {
+        const countKey = `${t.totalCount}__${t.plafesCount}`;
+        if (!countMap.has(countKey)) {
+          const cGrp = {
+            totalCount: t.totalCount,
+            plafesCount: t.plafesCount,
+            trioTotal: 0,
+            subsets: [],
+            subsetMap: new Map()
+          };
+          countMap.set(countKey, cGrp);
+          countGroups.push(cGrp);
+        }
+
+        const cGrp = countMap.get(countKey);
+        cGrp.trioTotal += 1;
+
+        const subKey = t.synergySignature || "__NONE__";
+        if (!cGrp.subsetMap.has(subKey)) {
+          const sub = {
+            shared: t.shared,
+            items: []
+          };
+          cGrp.subsetMap.set(subKey, sub);
+          cGrp.subsets.push(sub);
+        }
+        cGrp.subsetMap.get(subKey).items.push(t);
+      });
+
+      return countGroups;
+    }
+
+    function renderActiveFiltersBar() {
+      openIdolPickerBtn.classList.toggle("active", filterIdolNames.length > 0);
+      openIdolPickerLabel.textContent =
+        filterIdolNames.length > 0 ? `アイドルを選択（${filterIdolNames.length}人）` : "アイドルを選択";
+
+      openSynergyPickerBtn.classList.toggle("active", filterSynergyNames.length > 0);
+      openSynergyPickerLabel.textContent =
+        filterSynergyNames.length > 0 ? `シナジーを選択（${filterSynergyNames.length}件）` : "シナジーを選択";
+
+      activeFiltersBar.innerHTML = "";
+      const items = [];
+
+      filterIdolNames.forEach((idolName) => {
+        items.push({
+          type: "idol",
+          label: `アイドル：${idolName}`,
+          onClear: () => {
+            filterIdolNames = filterIdolNames.filter((n) => normKey(n) !== normKey(idolName));
+            syncModalIdolSelection();
+            updateSynergyCheckPage();
+          }
+        });
+      });
+
+      filterSynergyNames.forEach((synName) => {
+        items.push({
+          type: "syn",
+          label: `シナジー：${synName}`,
+          onClear: () => {
+            filterSynergyNames = filterSynergyNames.filter((n) => normKey(n) !== normKey(synName));
+            renderModalSynergyList();
+            updateSynergyCheckPage();
+          }
+        });
+      });
+
+      if (items.length === 0) {
+        activeFiltersBar.style.display = "none";
+        return;
+      }
+
+      activeFiltersBar.style.display = "flex";
+      items.forEach((item) => {
+        const chip = document.createElement("span");
+        chip.className = "active-filter-chip" + (item.type === "syn" ? " syn" : "");
+
+        const textSpan = document.createElement("span");
+        textSpan.textContent = item.label;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "active-filter-clear";
+        btn.textContent = "×";
+        btn.title = "解除";
+        btn.addEventListener("click", item.onClear);
+
+        chip.appendChild(textSpan);
+        chip.appendChild(btn);
+        activeFiltersBar.appendChild(chip);
+      });
+    }
+
+    function setSynergyCheckMode(mode) {
+      synergyCheckMode = mode;
+      modeTrioRankBtn.classList.toggle("active", mode === "trio");
+      modeByIdolBtn.classList.toggle("active", mode === "idol");
+      modeSheetListBtn.classList.toggle("active", mode === "sheet");
+
+      viewTrioRank.style.display = mode === "trio" ? "block" : "none";
+      viewByIdol.style.display = mode === "idol" ? "block" : "none";
+      viewSheetList.style.display = mode === "sheet" ? "block" : "none";
+
+      updateSynergyCheckPage();
+    }
+
+    function renderSheetMatrixTable(onlyWithPlafes) {
+      const headers = rawMatrix.headers || [];
+      const rows = rawMatrix.rows || [];
+
+      if (headers.length === 0 || rows.length === 0) {
+        trioResultCountPill.textContent = "0行";
+        sheetMatrixContainer.innerHTML = `<div class="empty-box">リンクシナジーシートのデータがありません。</div>`;
+        return;
+      }
+
+      const plafesKeySet = new Set(
+        synergies.filter((s) => s.plafes).map((s) => normKey(s.name))
+      );
+
+      const visibleColIndices = [];
+      for (let c = 1; c < headers.length; c++) {
+        const hName = headers[c];
+        if (!hName) continue;
+        if (onlyWithPlafes && !plafesKeySet.has(normKey(hName))) continue;
+        if (filterSynergyNames.length > 0) {
+          const hKey = normKey(hName);
+          const matched = filterSynergyNames.some((fn) => normKey(fn) === hKey);
+          if (!matched) continue;
+        }
+        visibleColIndices.push(c);
+      }
+
+      const dataRows = rows.filter(
+        (r) => r[0] && normKey(r[0]) !== "アイドル" && normKey(r[0]) !== "名前"
+      );
+
+      const requiredIdolKeys = filterIdolNames.map(normKey);
+      const filteredRows =
+        requiredIdolKeys.length > 0
+          ? dataRows.filter((r) => requiredIdolKeys.includes(normKey(r[0])))
+          : dataRows;
+
+      trioResultCountPill.textContent = `${filteredRows.length}人 × ${visibleColIndices.length}件`;
+
+      if (filteredRows.length === 0 || visibleColIndices.length === 0) {
+        sheetMatrixContainer.innerHTML = `<div class="empty-box">条件に一致するシートデータがありません。</div>`;
+        return;
+      }
+
+      const firstHeaderLabel = headers[0] || "アイドル";
+      let html = `<table class="sheet-matrix-table"><thead><tr><th class="sticky-col">${firstHeaderLabel}</th>`;
+      visibleColIndices.forEach((cIdx) => {
+        const hName = headers[cIdx];
+        const isPf = plafesKeySet.has(normKey(hName));
+        html += `<th class="${isPf ? "pf-col" : ""}">${hName}</th>`;
+      });
+      html += `</tr></thead><tbody>`;
+
+      filteredRows.forEach((r) => {
+        html += `<tr><th class="sticky-col">${r[0]}</th>`;
+        visibleColIndices.forEach((cIdx) => {
+          const val = r[cIdx] || "";
+          const hName = headers[cIdx];
+          const isPf = plafesKeySet.has(normKey(hName));
+          const circle = isCircle(val);
+          const cls = circle ? `mark-circle${isPf ? " pf" : ""}` : "";
+          html += `<td class="${cls}">${val}</td>`;
+        });
+        html += `</tr>`;
+      });
+
+      html += `</tbody></table>`;
+      sheetMatrixContainer.innerHTML = html;
+    }
+
+    function updateSynergyCheckPage() {
+      renderActiveFiltersBar();
+      const onlyWithPlafes = hasPlafesTrioCheck.checked;
+
+      if (synergyCheckMode === "trio") {
+        let trios = buildTrioRankings();
+
+        if (onlyWithPlafes) {
+          trios = trios.filter((t) => t.plafesCount > 0);
+        }
+
+        if (filterIdolNames.length > 0) {
+          const requiredIdolKeys = filterIdolNames.map(normKey);
+          trios = trios.filter((t) => {
+            const trioKeys = new Set(t.members.map(normKey));
+            return requiredIdolKeys.every((k) => trioKeys.has(k));
+          });
+        }
+
+        if (filterSynergyNames.length > 0) {
+          const requiredSynKeys = filterSynergyNames.map(normKey);
+          trios = trios.filter((t) => {
+            const sharedKeys = new Set(t.shared.map((s) => normKey(s.name)));
+            return requiredSynKeys.every((k) => sharedKeys.has(k));
+          });
+        }
+
+        trioResultCountPill.textContent = `${trios.length}組`;
+        trioRankList.innerHTML = "";
+
+        if (trios.length === 0) {
+          trioRankList.innerHTML = `<li class="empty-box">条件（AND）に一致する3人組はありません。</li>`;
+          return;
+        }
+
+        const groups = groupTriosByCountsAndSubsets(trios);
+        const groupDisplayLimit = 25;
+        const shownGroups = groups.slice(0, groupDisplayLimit);
+
+        shownGroups.forEach((grp, gIdx) => {
+          const li = document.createElement("li");
+          li.className = "trio-group-card" + (grp.plafesCount > 0 ? " has-pf" : "");
+
+          const subsetsHtml = grp.subsets
+            .map((sub, sIdx) => {
+              const chipsHtml =
+                sub.shared.length > 0
+                  ? sub.shared
+                      .map((s) => `<span class="syn-chip ${s.plafes ? "pf" : ""}">${s.name}</span>`)
+                      .join("")
+                  : `<span class="syn-chip">3人共通の通常リンクシナジーなし</span>`;
+
+              const rowsHtml = sub.items
+                .map(
+                  (t, mIdx) => `
+                  <li class="trio-member-row">
+                    <span class="trio-names">${t.members.join(" / ")}</span>
+                    <button type="button" class="btn-small" data-g="${gIdx}" data-s="${sIdx}" data-m="${mIdx}">
+                      この3人でツアーモードへ
+                    </button>
+                  </li>
+                `
+                )
+                .join("");
+
+              return `
+                <li class="synergy-subset-box">
+                  <div class="trio-chips">${chipsHtml}</div>
+                  <ul class="trio-members-list">${rowsHtml}</ul>
+                </li>
+              `;
+            })
+            .join("");
+
+          li.innerHTML = `
+            <div class="trio-group-head">
+              <div class="trio-head-left">
+                <span class="trio-rank">#${gIdx + 1}</span>
+                <span class="trio-summary-text">シナジー ${grp.totalCount}件 プラフェス対象 ${grp.plafesCount}件</span>
+              </div>
+              <span class="trio-group-submeta">計${grp.trioTotal}組（${grp.subsets.length}パターン）</span>
+            </div>
+            <ul class="synergy-subsets-list">${subsetsHtml}</ul>
+          `;
+
+          li.querySelectorAll("[data-g]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const gIndex = Number(btn.dataset.g);
+              const sIndex = Number(btn.dataset.s);
+              const mIndex = Number(btn.dataset.m);
+              const chosen = shownGroups[gIndex]?.subsets[sIndex]?.items[mIndex];
+              if (chosen) {
+                tourSlots = [...chosen.members];
+                switchPage("tour");
+                updateTourPage();
+              }
+            });
+          });
+
+          trioRankList.appendChild(li);
+        });
+
+        if (groups.length > groupDisplayLimit) {
+          const moreLi = document.createElement("li");
+          moreLi.className = "empty-box";
+          moreLi.textContent = `上位${groupDisplayLimit}件数枠を表示中（全${groups.length}件数枠・${trios.length}組）。「アイドルを選択」や「シナジーを選択」から絞り込むと目的の3人組を探しやすくなります。`;
+          trioRankList.appendChild(moreLi);
+        }
+      } else if (synergyCheckMode === "idol") {
+        let list = synergies.filter((syn) => !syn.isFallbackBond);
+
+        if (onlyWithPlafes) {
+          list = list.filter((syn) => syn.plafes);
+        }
+
+        if (filterIdolNames.length > 0) {
+          const requiredIdolKeys = filterIdolNames.map(normKey);
+          list = list.filter((syn) => {
+            const memberKeys = new Set((syn.members || []).map(normKey));
+            return requiredIdolKeys.every((k) => memberKeys.has(k));
+          });
+        }
+
+        if (filterSynergyNames.length > 0) {
+          const requiredSynKeys = filterSynergyNames.map(normKey);
+          list = list.filter((syn) => requiredSynKeys.includes(normKey(syn.name)));
+        }
+
+        trioResultCountPill.textContent = `${list.length}件`;
+        checkIdolSynergyList.innerHTML = "";
+
+        if (filterIdolNames.length === 0 && filterSynergyNames.length === 0 && !onlyWithPlafes) {
+          checkIdolSynergyList.innerHTML = `<li class="empty-box">「アイドルを選択」または「シナジーを選択」から条件を選ぶと、該当するリンクシナジーを表示します。</li>`;
+          return;
+        }
+
+        if (list.length === 0) {
+          checkIdolSynergyList.innerHTML = `<li class="empty-box">条件（AND）に一致するリンクシナジーはありません。</li>`;
+        } else {
+          list.forEach((syn) => {
+            checkIdolSynergyList.appendChild(createSynergyListItem(syn, { isCandidate: false, showMembers: true }));
+          });
+        }
+      } else {
+        renderSheetMatrixTable(onlyWithPlafes);
+      }
+    }
+
+    function createSynergyListItem(syn, { isCandidate, showMembers }) {
+      const li = document.createElement("li");
+      li.className =
+        "synergy-item" +
+        (isCandidate ? " candidate" : "") +
+        (syn.plafes ? " pf-target" : "");
+
+      const condText = formatConditionText(syn.condition || "");
+      const condHtml = condText ? `<div class="synergy-cond">${condText}</div>` : "";
+      const membersHtml =
+        showMembers && syn.members && syn.members.length > 0
+          ? `<div class="synergy-members">対象（${syn.members.length}人）：${syn.members.join(" / ")}</div>`
+          : "";
+
+      li.innerHTML = `
+        <div class="synergy-header">
+          <span class="synergy-name">${syn.name}</span>
+        </div>
+        ${condHtml}
+        ${membersHtml}
+      `;
+      return li;
+    }
+
+    document.querySelectorAll("[data-nav]").forEach((el) => {
+      el.addEventListener("click", () => switchPage(el.dataset.nav));
+    });
+
+    document.querySelectorAll("[data-open-tour-slot]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        openTourSlotModal(Number(btn.dataset.openTourSlot));
+      });
+    });
+
+    document.querySelectorAll("[data-clear-slot]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const idx = Number(btn.dataset.clearSlot);
+        tourSlots[idx] = "";
+        updateTourPage();
+      });
+    });
+
+    document.getElementById("clearTourSlotBtn").addEventListener("click", () => {
+      tourSlots[activeTourSlotIndex] = "";
+      updateTourPage();
+      closeModal("tourIdolPickerModal");
+    });
+
+    document.getElementById("closeTourIdolModalBtn").addEventListener("click", () => {
+      closeModal("tourIdolPickerModal");
+    });
+
+    document.getElementById("resetTourBtn").addEventListener("click", () => {
+      tourSlots = ["", "", ""];
+      costumeSearch.value = "";
+      costumeRarity.value = "";
+      accessorySearch.value = "";
+      accessoryRarity.value = "";
+      populateCardSelect(costumeSelect, costumes, "", "");
+      populateCardSelect(accessorySelect, accessories, "", "");
+      costumeSelect.value = "c_none";
+      accessorySelect.value = "a_none";
+      updateTourPage();
+    });
+
+    costumeSearch.addEventListener("input", () => {
+      populateCardSelect(costumeSelect, costumes, costumeSearch.value, costumeRarity.value);
+      renderSmile();
+    });
+    costumeRarity.addEventListener("change", () => {
+      populateCardSelect(costumeSelect, costumes, costumeSearch.value, costumeRarity.value);
+      renderSmile();
+    });
+    costumeSelect.addEventListener("change", renderSmile);
+
+    accessorySearch.addEventListener("input", () => {
+      populateCardSelect(accessorySelect, accessories, accessorySearch.value, accessoryRarity.value);
+      renderSmile();
+    });
+    accessoryRarity.addEventListener("change", () => {
+      populateCardSelect(accessorySelect, accessories, accessorySearch.value, accessoryRarity.value);
+      renderSmile();
+    });
+    accessorySelect.addEventListener("change", renderSmile);
+
+    modeTrioRankBtn.addEventListener("click", () => setSynergyCheckMode("trio"));
+    modeByIdolBtn.addEventListener("click", () => setSynergyCheckMode("idol"));
+    modeSheetListBtn.addEventListener("click", () => setSynergyCheckMode("sheet"));
+    hasPlafesTrioCheck.addEventListener("change", updateSynergyCheckPage);
+
+    openIdolPickerBtn.addEventListener("click", () => openModal("idolPickerModal"));
+    openSynergyPickerBtn.addEventListener("click", () => openModal("synergyPickerModal"));
+
+    document.getElementById("closeIdolModalBtn").addEventListener("click", () => closeModal("idolPickerModal"));
+    document.getElementById("closeSynergyModalBtn").addEventListener("click", () => closeModal("synergyPickerModal"));
+
+    document.getElementById("clearFilterIdolBtn").addEventListener("click", () => {
+      filterIdolNames = [];
+      syncModalIdolSelection();
+      updateSynergyCheckPage();
+    });
+
+    document.getElementById("clearFilterSynergyBtn").addEventListener("click", () => {
+      filterSynergyNames = [];
+      renderModalSynergyList();
+      updateSynergyCheckPage();
+    });
+
+    ["tourIdolPickerModal", "idolPickerModal", "synergyPickerModal"].forEach((id) => {
+      document.getElementById(id).addEventListener("click", (e) => {
+        if (e.target.id === id) {
+          closeModal(id);
+        }
+      });
+    });
+
+    document.getElementById("reloadSheetBtn").addEventListener("click", loadFromSpreadsheet);
+
+    loadFromSpreadsheet();
+  </script>
+</body>
+</html>

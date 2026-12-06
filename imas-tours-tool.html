@@ -322,7 +322,7 @@
 
     .idol-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
       gap: 6px;
     }
 
@@ -330,9 +330,9 @@
       border: 1.5px solid var(--border);
       background: #fff;
       border-radius: 9px;
-      padding: 8px 6px;
+      padding: 7px 6px;
       text-align: center;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 700;
       color: var(--text);
       cursor: pointer;
@@ -797,14 +797,15 @@
       color: var(--pf-text);
     }
 
+    /* モーダル（スマホ縦幅短縮＋操作しやすい余白確保） */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(15, 23, 42, 0.58);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 14px;
+      padding: 16px;
       z-index: 1000;
     }
 
@@ -815,7 +816,7 @@
     .modal-panel {
       width: 100%;
       max-width: 680px;
-      max-height: 84vh;
+      max-height: 70dvh;
       background: #fff;
       border-radius: 16px;
       box-shadow: 0 20px 45px rgba(15, 23, 42, 0.28);
@@ -824,12 +825,19 @@
       overflow: hidden;
     }
 
+    @media (min-width: 640px) {
+      .modal-panel {
+        max-height: 82vh;
+      }
+    }
+
     .modal-head {
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 12px 16px;
+      padding: 10px 14px;
       border-bottom: 1px solid var(--border);
       background: #f8fafc;
       flex-wrap: wrap;
@@ -838,18 +846,18 @@
     .modal-title-wrap {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
     .modal-title {
       margin: 0;
-      font-size: 1rem;
+      font-size: 0.95rem;
       font-weight: 800;
     }
 
     .modal-sub-note {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       color: var(--muted);
     }
 
@@ -871,8 +879,10 @@
     }
 
     .modal-body {
-      padding: 14px 16px;
+      flex: 1;
+      padding: 12px 14px;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
     }
 
     .synergy-picker-list {
@@ -1269,6 +1279,10 @@
     let filterIdolNames = [];
     let filterSynergyNames = [];
 
+    // 履歴管理（戻るボタン対応用）
+    let currentOpenModalId = null;
+    let isClosingViaPopstate = false;
+
     const syncStatusEl = document.getElementById("syncStatus");
 
     function isCircle(val) {
@@ -1276,13 +1290,90 @@
       return s === "〇" || s === "○" || s === "◯" || s === "o" || s === "O" || s === "1" || s === "true";
     }
 
-    function switchPage(pageName) {
+    function applyPageView(pageName) {
       activePage = pageName;
       document.querySelectorAll(".page").forEach((el) => {
         el.classList.toggle("active", el.id === `page-${pageName}`);
       });
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
+
+    function switchPage(pageName, fromPopstate = false) {
+      if (pageName === activePage) return;
+      applyPageView(pageName);
+      if (!fromPopstate) {
+        history.pushState({ page: pageName, modalId: null }, "");
+      }
+    }
+
+    function applyModalView(modalId) {
+      if (currentOpenModalId && currentOpenModalId !== modalId) {
+        const prevEl = document.getElementById(currentOpenModalId);
+        if (prevEl) prevEl.classList.remove("open");
+      }
+      currentOpenModalId = modalId || null;
+
+      if (!modalId) return;
+
+      if (modalId === "tourIdolPickerModal") {
+        syncTourModalSelection();
+      } else if (modalId === "idolPickerModal") {
+        syncModalIdolSelection();
+      } else if (modalId === "synergyPickerModal") {
+        renderModalSynergyList();
+      }
+      const el = document.getElementById(modalId);
+      if (el) el.classList.add("open");
+    }
+
+    function openModal(modalId) {
+      if (currentOpenModalId === modalId) return;
+      applyModalView(modalId);
+      history.pushState({ page: activePage, modalId }, "");
+    }
+
+    function closeModal(modalId, fromPopstate = false) {
+      if (!currentOpenModalId) return;
+      if (modalId && currentOpenModalId !== modalId) return;
+
+      if (fromPopstate) {
+        const targetId = currentOpenModalId;
+        currentOpenModalId = null;
+        const el = document.getElementById(targetId);
+        if (el) el.classList.remove("open");
+        return;
+      }
+
+      // 画面上のボタンやタップで閉じた場合は履歴も1つ戻す
+      const targetId = currentOpenModalId;
+      currentOpenModalId = null;
+      const el = document.getElementById(targetId);
+      if (el) el.classList.remove("open");
+
+      if (history.state && history.state.modalId === targetId) {
+        isClosingViaPopstate = true;
+        history.back();
+        setTimeout(() => {
+          isClosingViaPopstate = false;
+        }, 50);
+      }
+    }
+
+    window.addEventListener("popstate", (event) => {
+      if (isClosingViaPopstate) {
+        isClosingViaPopstate = false;
+        return;
+      }
+
+      // モーダルが開いているときはまずモーダルだけを閉じる
+      if (currentOpenModalId) {
+        closeModal(currentOpenModalId, true);
+        return;
+      }
+
+      const nextPage = (event.state && event.state.page) || "top";
+      applyPageView(nextPage);
+    });
 
     function fetchSheetViaJsonp(sheetName) {
       return new Promise((resolve, reject) => {
@@ -1489,7 +1580,6 @@
       activeTourSlotIndex = slotIdx;
       const badgeEl = document.getElementById("tourModalSlotBadge");
       if (badgeEl) badgeEl.textContent = `${slotIdx + 1}人目`;
-      syncTourModalSelection();
       openModal("tourIdolPickerModal");
     }
 
@@ -1511,7 +1601,6 @@
       if (normKey(currentVal) === key) {
         tourSlots[activeTourSlotIndex] = "";
       } else {
-        // 別の枠に同じアイドルが入っている場合は移動扱いにする
         for (let i = 0; i < tourSlots.length; i++) {
           if (i !== activeTourSlotIndex && normKey(tourSlots[i]) === key) {
             tourSlots[i] = "";
@@ -1589,21 +1678,6 @@
 
         listEl.appendChild(btn);
       });
-    }
-
-    function openModal(modalId) {
-      if (modalId === "tourIdolPickerModal") {
-        syncTourModalSelection();
-      } else if (modalId === "idolPickerModal") {
-        syncModalIdolSelection();
-      } else if (modalId === "synergyPickerModal") {
-        renderModalSynergyList();
-      }
-      document.getElementById(modalId).classList.add("open");
-    }
-
-    function closeModal(modalId) {
-      document.getElementById(modalId).classList.remove("open");
     }
 
     const countPill = document.getElementById("countPill");
@@ -2158,6 +2232,9 @@
       `;
       return li;
     }
+
+    // 初期履歴ステートを設定
+    history.replaceState({ page: "top", modalId: null }, "");
 
     document.querySelectorAll("[data-nav]").forEach((el) => {
       el.addEventListener("click", () => switchPage(el.dataset.nav));
